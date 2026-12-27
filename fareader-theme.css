@@ -259,3 +259,95 @@ dialog::backdrop{background:rgba(6,20,57,.42);backdrop-filter:blur(4px)}
   .app-view{background:transparent}
   .dashboard-header{padding:20px 16px 18px}
 }
+
+
+/* Layout correction: apply FAReader spacing and responsive composition
+   to UangKu's actual DOM selectors (not FAReader-only class names). */
+.auth-view{
+  width:min(100%,480px);
+  min-height:calc(100vh - 56px);
+  margin:0 auto;
+  padding:clamp(28px,7vh,76px) 0 48px;
+  justify-content:center;
+  gap:0;
+}
+.auth-view>.brand-mark{margin-bottom:22px}
+.auth-view>.eyebrow{margin-bottom:8px}
+.auth-view>h1{margin:0 0 12px;font-size:clamp(38px,6vw,52px);line-height:1.02}
+.auth-view>.muted{margin:0 0 24px;max-width:420px;line-height:1.7}
+.auth-card{
+  width:100%;
+  margin:0;
+  padding:24px;
+  gap:17px;
+  border-radius:22px;
+}
+.auth-card label{gap:9px}
+.auth-card input{min-height:48px;padding:13px 15px}
+.auth-card .btn{min-height:48px}
+.app-view{
+  width:100%;
+  max-width:100%;
+  min-height:calc(100vh - 48px);
+  padding:0;
+}
+#mainFinanceContent{display:grid;gap:16px}
+.app-view>.topbar{
+  margin:0 0 22px;
+  padding:18px 0 8px;
+  align-items:center;
+}
+.app-view>.topbar h1{font-size:clamp(25px,3vw,34px)}
+.app-view .profile-strip{margin:0;padding:14px 18px}
+.app-view .hero-card{margin:0;padding:clamp(22px,3vw,32px)}
+.app-view .quick-actions{margin:0;padding:0}
+.app-view .family-grid{margin:0}
+.app-view .management-grid{margin:0}
+.app-view .section-head{margin:8px 0 0}
+.app-view .transaction-list{margin:0}
+.app-view .secondary-tools{margin:0}
+.app-view .weekly-summary{margin-top:18px}
+.app-view .join-panel{padding:24px;margin-bottom:18px}
+.app-view .join-panel h3{margin:8px 0}
+.app-view .join-panel .muted{margin:8px 0 18px}
+@media(min-width:900px){
+  .shell{
+    width:min(100% - 64px,1180px);
+    max-width:1180px;
+    margin:28px auto;
+    padding:30px 38px 108px;
+    min-height:calc(100vh - 56px);
+    border:1px solid rgba(220,232,238,.9);
+    border-radius:30px;
+    background:rgba(255,255,255,.58);
+    box-shadow:0 22px 70px rgba(7,27,77,.08);
+  }
+  .app-view>.topbar{padding-top:4px}
+  #mainFinanceContent{gap:18px}
+  .app-view .family-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-view .management-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app-view .transaction-list{max-width:none}
+  .bottom-nav{
+    position:static;
+    width:100%;
+    max-width:none;
+    transform:none;
+    margin-top:22px;
+    border:1px solid var(--fr-line);
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(7,27,77,.07);
+  }
+}
+@media(max-width:699px){
+  .shell{width:100%;padding:0 0 104px;margin:0;border:0;border-radius:0;box-shadow:none}
+  .auth-view{width:100%;min-height:100svh;padding:48px 22px 56px}
+  .auth-card{padding:22px;gap:16px}
+  .app-view>.topbar{margin:0;padding:20px 16px 10px}
+  #mainFinanceContent{gap:14px}
+  .app-view .profile-strip{margin-left:14px;margin-right:14px}
+  .app-view .hero-card{margin:0 14px;padding:22px}
+  .app-view .quick-actions{margin:0 14px}
+  .app-view .family-grid,.app-view .management-grid{margin-left:14px;margin-right:14px}
+  .app-view .section-head{margin:10px 14px 0}
+  .app-view .transaction-list{margin:0 14px}
+}

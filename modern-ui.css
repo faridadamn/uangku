@@ -159,3 +159,44 @@ input:focus,select:focus,textarea:focus{border-color:#0f9f8f;box-shadow:0 0 0 3p
   background-color:#ffffff !important;
   border-color:#9bd8ce !important;
 }
+
+/* Weekly summary takes visual priority over monthly totals */
+.weekly-summary{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  margin-top:22px;
+  padding:0 0 3px;
+}
+.weekly-summary::-webkit-scrollbar{display:none}
+.weekly-card{
+  flex:0 0 min(46%,230px);
+  min-width:155px;
+  scroll-snap-align:start;
+  display:grid;
+  gap:7px;
+  padding:13px 15px;
+  border-radius:15px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.20);
+}
+.weekly-label{font-size:11px;color:#d1fae5;font-weight:600}
+.weekly-card strong{font-size:19px;line-height:1.2;color:#fff;letter-spacing:-.02em}
+.hero-stats{margin-top:12px;opacity:.88}
+.hero-stats div{padding:10px 12px}
+.hero-stats span{font-size:10px}
+.hero-stats strong{font-size:14px}
+@media(min-width:700px){
+  .weekly-summary{overflow:visible}
+  .weekly-card{flex:0 1 230px}
+}
+@media(max-width:699px){
+  .weekly-summary{margin-top:18px;margin-right:-20px;padding-right:20px}
+  .weekly-card{flex-basis: min(62%,220px);min-width:160px;padding:12px 14px}
+  .weekly-card strong{font-size:18px}
+  .hero-stats{margin-top:10px}
+}

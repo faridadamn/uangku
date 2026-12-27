@@ -31,9 +31,14 @@
       .filter((transaction) => transaction.transaction_type === 'income' && accountIds.has(transaction.received_to_account_id))
       .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-    // A child purchase is still a real household expense when cash leaves an adult account.
-    const expense = rows
-      .filter((transaction) => transaction.transaction_type === 'expense' && accountIds.has(transaction.paid_from_account_id))
+    // Advances paid from an adult's wallet are the child's expense, not the adult's real expense.
+    const accountExpenses = rows.filter((transaction) =>
+      transaction.transaction_type === 'expense' && accountIds.has(transaction.paid_from_account_id)
+    );
+    const expense = accountExpenses
+      .filter((transaction) => !['pending', 'partial', 'paid'].includes(transaction.reimbursement_status || 'none'))
+      .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
+    const cashExpense = accountExpenses
       .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
     const transferIn = rows
@@ -45,7 +50,7 @@
       .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
     const outstanding = outstandingAdvanceForProfile(profile.id, rows);
-    const cashChange = income - expense + transferIn - transferOut;
+    const cashChange = income - cashExpense + transferIn - transferOut;
     return { income, expense, transferIn, transferOut, outstanding, cashChange };
   }
 
@@ -57,7 +62,7 @@
       .filter((transaction) => transaction.transaction_type === 'income')
       .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-    // All posted expenses count once as real household spending, including child expenses.
+    // Every purchase is counted once at household level, including children's purchases funded by adults.
     const familyExpense = rows
       .filter((transaction) => transaction.transaction_type === 'expense')
       .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);

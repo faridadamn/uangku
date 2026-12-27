@@ -200,3 +200,27 @@ input:focus,select:focus,textarea:focus{border-color:#0f9f8f;box-shadow:0 0 0 3p
   .weekly-card strong{font-size:18px}
   .hero-stats{margin-top:10px}
 }
+
+/* Keep weekly inflow and outflow cards on one row at every viewport */
+.weekly-summary{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  overflow:visible !important;
+  gap:8px !important;
+  margin-right:0 !important;
+  padding-right:0 !important;
+}
+.weekly-card{
+  min-width:0 !important;
+  width:100% !important;
+  flex:initial !important;
+  padding:11px 12px !important;
+}
+.weekly-card strong{font-size:clamp(13px,3.5vw,18px) !important;overflow-wrap:anywhere}
+.weekly-label{font-size:10px !important;line-height:1.25}
+@media(max-width:380px){
+  .weekly-summary{gap:6px !important}
+  .weekly-card{padding:10px 9px !important}
+  .weekly-card strong{font-size:13px !important}
+  .weekly-label{font-size:9px !important}
+}

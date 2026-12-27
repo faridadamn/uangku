@@ -113,6 +113,12 @@
       .filter((transaction) => {
         if (source !== 'all' && transaction.source_app !== source) return false;
         if (transaction.transaction_type === 'transfer') {
+          // Multi-advance settlement is an activity of the authenticated payer only.
+          // Do not mirror this bookkeeping transfer into the recipient's activity feed.
+          if ((transaction.description || '').startsWith('Pelunasan multi talangan')) {
+            return transaction.created_by_profile_id === activeProfile?.id ||
+              transaction.profile_id === activeProfile?.id;
+          }
           return profileAccountIds.has(transaction.transfer_from_account_id) ||
             profileAccountIds.has(transaction.transfer_to_account_id);
         }

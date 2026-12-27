@@ -28,12 +28,28 @@
   }
 
   function childVirtualBalance(profileId) {
-    // Child balances are account sub-ledgers. Include transfers received into
-    // the child's virtual account, not only transactions recorded under the
-    // child's profile_id (a parent usually records the transfer).
-    return accounts
+    // Child's virtual balance is funded by transfers to their virtual account,
+    // then reduced by expenses recorded for the child—even when a parent
+    // physically paid from an adult wallet (advance / reimbursement flow).
+    const virtualAccountIds = accounts
       .filter((account) => account.profile_id === profileId && account.account_type === 'virtual_balance')
-      .reduce((sum, account) => sum + accountBalance(account.id), 0);
+      .map((account) => account.id);
+    const initial = accounts
+      .filter((account) => account.profile_id === profileId && account.account_type === 'virtual_balance')
+      .reduce((sum, account) => sum + Number(account.initial_balance || 0), 0);
+
+    return transactions.reduce((sum, transaction) => {
+      const amount = Number(transaction.amount || 0);
+      if (transaction.profile_id === profileId) {
+        if (transaction.transaction_type === 'income') sum += amount;
+        if (transaction.transaction_type === 'expense') sum -= amount;
+      }
+      if (transaction.transaction_type === 'transfer') {
+        if (virtualAccountIds.includes(transaction.transfer_to_account_id)) sum += amount;
+        if (virtualAccountIds.includes(transaction.transfer_from_account_id)) sum -= amount;
+      }
+      return sum;
+    }, initial);
   }
 
   profileBalance = function fixedProfileBalance(profileId) {

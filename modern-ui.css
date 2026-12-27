@@ -143,3 +143,19 @@ input:focus,select:focus,textarea:focus{border-color:#0f9f8f;box-shadow:0 0 0 3p
 @media(max-width:699px){
   .dashboard-header .hero-card{box-shadow:0 12px 28px rgba(8,126,114,.18) !important}
 }
+
+/* Profile picker: clean white surface */
+.dashboard-header .profile-strip select,
+.profile-strip select{
+  background-color:#ffffff !important;
+  color:#101828 !important;
+  border:1px solid #e6eaf0 !important;
+  box-shadow:0 2px 8px rgba(16,24,40,.04) !important;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.dashboard-header .profile-strip select:focus,
+.profile-strip select:focus{
+  background-color:#ffffff !important;
+  border-color:#9bd8ce !important;
+}

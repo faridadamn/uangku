@@ -101,3 +101,66 @@
   // Re-render once when this script is loaded after an existing session.
   if (typeof household !== 'undefined' && household && activeProfile) renderDashboard();
 })();
+
+  // Show internal transfers in both involved profiles' activity feeds,
+  // while keeping a single canonical transfer row in the database.
+  renderTransactions = function renderTransactionsWithTransfers() {
+    const source = $('sourceFilter').value;
+    const profileAccountIds = new Set(
+      accounts.filter((account) => account.profile_id === activeProfile?.id).map((account) => account.id)
+    );
+    const rows = transactions
+      .filter((transaction) => {
+        if (source !== 'all' && transaction.source_app !== source) return false;
+        if (transaction.transaction_type === 'transfer') {
+          return profileAccountIds.has(transaction.transfer_from_account_id) ||
+            profileAccountIds.has(transaction.transfer_to_account_id);
+        }
+        return transaction.profile_id === activeProfile?.id;
+      })
+      .slice(0, 30);
+
+    if (!rows.length) {
+      $('transactionList').innerHTML = '<div class="empty-state">Belum ada transaksi untuk profil dan filter ini.</div>';
+      return;
+    }
+
+    const profileMap = Object.fromEntries(profiles.map((profile) => [profile.id, profile]));
+    const accountMap = Object.fromEntries(accounts.map((account) => [account.id, account]));
+    const categoryMap = Object.fromEntries(categories.map((category) => [category.id, category]));
+
+    $('transactionList').innerHTML = rows.map((transaction) => {
+      const type = transaction.transaction_type;
+      const date = new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
+      }).format(new Date(transaction.transaction_at));
+
+      if (type === 'transfer') {
+        const outgoing = profileAccountIds.has(transaction.transfer_from_account_id);
+        const ownAccount = outgoing
+          ? accountMap[transaction.transfer_from_account_id]
+          : accountMap[transaction.transfer_to_account_id];
+        const otherAccount = outgoing
+          ? accountMap[transaction.transfer_to_account_id]
+          : accountMap[transaction.transfer_from_account_id];
+        const otherOwner = profileMap[otherAccount?.profile_id]?.name || 'akun lain';
+        const direction = outgoing ? 'Transfer ke' : 'Transfer dari';
+        const sign = outgoing ? '−' : '+';
+        return `<article class="transaction-item">
+          <div class="transaction-icon transfer">⇄</div>
+          <div class="transaction-meta"><h4>${transaction.description || 'Transfer internal'}</h4>
+            <p>${direction} ${otherAccount?.name || otherOwner} · ${date} · ${otherOwner}</p></div>
+          <div class="transaction-amount transfer">${sign}${rupiah(transaction.amount)}</div>
+        </article>`;
+      }
+
+      const sign = type === 'income' ? '+' : type === 'expense' ? '−' : '⇄';
+      const category = categoryMap[transaction.category_id]?.name || 'Tanpa kategori';
+      return `<article class="transaction-item">
+        <div class="transaction-icon ${type}">${sign}</div>
+        <div class="transaction-meta"><h4>${transaction.description || category}</h4>
+          <p>${category} · ${date} · ${transaction.source_app === 'orderan' ? 'Orderan' : 'UangKu'} · ${profileMap[transaction.profile_id]?.name || ''}</p></div>
+        <div class="transaction-amount ${type}">${type === 'income' ? '+' : type === 'expense' ? '−' : ''}${rupiah(transaction.amount)}</div>
+      </article>`;
+    }).join('');
+  };

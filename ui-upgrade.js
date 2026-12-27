@@ -168,11 +168,19 @@ function updateWeeklySummary() {
   const weekEnd = new Date(weekStart);
   weekEnd.setDate(weekEnd.getDate() + 7);
 
-  const totals = profileTransactions(activeProfile.id).reduce((sum, transaction) => {
+  const virtualAccountIds = accounts
+    .filter((account) => account.profile_id === activeProfile.id && account.account_type === 'virtual_balance')
+    .map((account) => account.id);
+  const totals = transactions.reduce((sum, transaction) => {
     const date = new Date(transaction.transaction_at);
     if (date < weekStart || date >= weekEnd) return sum;
-    if (transaction.transaction_type === 'income') sum.income += Number(transaction.amount || 0);
-    if (transaction.transaction_type === 'expense') sum.expense += Number(transaction.amount || 0);
+    const amount = Number(transaction.amount || 0);
+    if (transaction.profile_id === activeProfile.id && transaction.transaction_type === 'income') sum.income += amount;
+    if (transaction.profile_id === activeProfile.id && transaction.transaction_type === 'expense') sum.expense += amount;
+    // Money transferred into a child's virtual wallet is their weekly inflow,
+    // even though the parent is the profile that recorded the transfer.
+    if (transaction.transaction_type === 'transfer' && virtualAccountIds.includes(transaction.transfer_to_account_id)) sum.income += amount;
+    if (transaction.transaction_type === 'transfer' && virtualAccountIds.includes(transaction.transfer_from_account_id)) sum.expense += amount;
     return sum;
   }, { income: 0, expense: 0 });
 

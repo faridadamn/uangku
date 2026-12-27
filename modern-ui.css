@@ -118,3 +118,28 @@ input:focus,select:focus,textarea:focus{border-color:#0f9f8f;box-shadow:0 0 0 3p
   .transaction-item{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}
   .transaction-icon{width:34px;height:34px}
 }
+
+/* High-contrast color pass: avoid washed-out dashboard cards */
+.dashboard-header .hero-card{
+  background:linear-gradient(118deg,#087e72 0%,#0b766e 55%,#115e59 100%) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+}
+.dashboard-header .hero-card .muted-light{color:#d1fae5 !important}
+.dashboard-header .hero-card h2,
+.dashboard-header .hero-card .hero-stats strong,
+.dashboard-header .hero-card .pill{color:#fff !important}
+.dashboard-header .hero-card .hero-stats div{
+  background:rgba(255,255,255,.14) !important;
+  border-color:rgba(255,255,255,.16) !important;
+}
+.dashboard-header .hero-card .hero-stats span{color:#d1fae5 !important}
+.stat-card{background:#fff !important;color:#101828}
+.stat-card.accent{background:#e9f8f3 !important;border-color:#b8e8d9 !important}
+.quick-btn span,.manage-card>span{background:#d9f4ed !important;color:#087e72 !important}
+.transaction-icon.income{background:#dcfce7 !important;color:#15803d !important}
+.transaction-icon.expense{background:#fee2e2 !important;color:#b91c1c !important}
+.transaction-icon.transfer{background:#e0e7ff !important;color:#4338ca !important}
+@media(max-width:699px){
+  .dashboard-header .hero-card{box-shadow:0 12px 28px rgba(8,126,114,.18) !important}
+}

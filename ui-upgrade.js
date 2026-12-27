@@ -135,3 +135,54 @@ loadData = async function upgradedLoadData() {
 };
 
 if (session?.access_token && user) loadData();
+
+/* Weekly cashflow cards: shown first, with horizontal swipe on mobile. */
+function ensureWeeklySummary() {
+  const hero = document.querySelector('.hero-card');
+  if (!hero || $('weeklySummary')) return;
+  const summary = document.createElement('div');
+  summary.id = 'weeklySummary';
+  summary.className = 'weekly-summary';
+  summary.setAttribute('aria-label', 'Ringkasan transaksi minggu ini');
+  summary.innerHTML = `
+    <article class="weekly-card weekly-expense">
+      <span class="weekly-label">Keluar minggu ini</span>
+      <strong id="weekExpense">Rp0</strong>
+    </article>
+    <article class="weekly-card weekly-income">
+      <span class="weekly-label">Masuk minggu ini</span>
+      <strong id="weekIncome">Rp0</strong>
+    </article>`;
+  const monthly = hero.querySelector('.hero-stats');
+  if (monthly) hero.insertBefore(summary, monthly);
+  else hero.appendChild(summary);
+}
+
+function updateWeeklySummary() {
+  ensureWeeklySummary();
+  if (!$('weekExpense') || !$('weekIncome') || !activeProfile) return;
+  const now = new Date();
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayFromMonday = (weekStart.getDay() + 6) % 7;
+  weekStart.setDate(weekStart.getDate() - dayFromMonday);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+
+  const totals = profileTransactions(activeProfile.id).reduce((sum, transaction) => {
+    const date = new Date(transaction.transaction_at);
+    if (date < weekStart || date >= weekEnd) return sum;
+    if (transaction.transaction_type === 'income') sum.income += Number(transaction.amount || 0);
+    if (transaction.transaction_type === 'expense') sum.expense += Number(transaction.amount || 0);
+    return sum;
+  }, { income: 0, expense: 0 });
+
+  $('weekExpense').textContent = rupiah(totals.expense);
+  $('weekIncome').textContent = rupiah(totals.income);
+}
+
+ensureWeeklySummary();
+const renderDashboardWithWeeklySummary = renderDashboard;
+renderDashboard = function renderDashboardWithWeekly() {
+  renderDashboardWithWeeklySummary();
+  updateWeeklySummary();
+};

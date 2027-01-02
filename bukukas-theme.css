@@ -220,6 +220,14 @@ input:focus,select:focus,textarea:focus{
   border-radius:14px;
   box-shadow:var(--bk-shadow) !important;
 }
+/* Header sudah memberi padding kolom konten; kartu di dalamnya jangan
+   diberi margin kolom lagi, supaya tepinya sejajar kartu lain. */
+.dashboard-header>.profile-strip,
+.dashboard-header>.hero-card{
+  margin-left:0;
+  margin-right:0;
+  width:auto;
+}
 .hero-card:before{
   content:"";
   position:absolute;inset:6px;
